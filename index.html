@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emmanuel John — Email Management Specialist</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede8dc;
+      --gold: #c8a84b;
+      --gold-light: #e8d080;
+      --rust: #c0522a;
+      --muted: #7a7264;
+      --white: #fdfaf4;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ===== CURSOR ===== */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--gold);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+      mix-blend-mode: multiply;
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.25s ease, width 0.3s, height 0.3s, border-color 0.3s;
+      opacity: 0.6;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 5vw;
+      backdrop-filter: blur(12px);
+      background: rgba(245,240,232,0.85);
+      border-bottom: 1px solid rgba(200,168,75,0.2);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left {
+      background: var(--ink);
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 8rem 5vw 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-left::before {
+      content: '';
+      position: absolute; top: -20%; left: -20%;
+      width: 120%; height: 120%;
+      background: radial-gradient(ellipse at 30% 40%, rgba(200,168,75,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 900;
+      line-height: 1.0;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--gold-light);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+    .hero-tagline {
+      font-size: 0.92rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(253,250,244,0.65);
+      max-width: 380px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+    .hero-cta {
+      margin-top: 3rem;
+      display: flex; gap: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 1.1s forwards;
+    }
+    .btn-primary, .btn-secondary {
+      padding: 0.85rem 2rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-block;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(200,168,75,0.5);
+      color: var(--gold-light);
+    }
+    .btn-secondary:hover { border-color: var(--gold); background: rgba(200,168,75,0.08); }
+
+    .hero-right {
+      background: var(--cream);
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding: 8rem 5vw;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right::after {
+      content: '"';
+      font-family: 'Playfair Display', serif;
+      font-size: 30rem;
+      line-height: 1;
+      color: rgba(200,168,75,0.08);
+      position: absolute;
+      top: -5rem; right: -3rem;
+      pointer-events: none;
+    }
+    .hero-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .hero-stat {
+      background: var(--white);
+      padding: 2.5rem 2rem;
+      position: relative;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards;
+    }
+    .hero-stat:nth-child(1) { animation-delay: 0.6s; }
+    .hero-stat:nth-child(2) { animation-delay: 0.75s; }
+    .hero-stat:nth-child(3) { animation-delay: 0.9s; }
+    .hero-stat:nth-child(4) { animation-delay: 1.05s; }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .hero-stat-num span { color: var(--gold); }
+    .hero-stat-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ===== SECTION BASE ===== */
+    section { padding: 7rem 5vw; }
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ===== ABOUT ===== */
+    #about {
+      background: var(--white);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .about-text p {
+      font-size: 1.05rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: #3a3530;
+      margin-bottom: 1.5rem;
+    }
+    .about-text p strong { color: var(--ink); font-weight: 600; }
+    .about-highlights { display: flex; flex-direction: column; gap: 1.5rem; }
+    .highlight-card {
+      border-left: 3px solid var(--gold);
+      padding: 1.25rem 1.5rem;
+      background: var(--paper);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .highlight-card:hover { transform: translateX(6px); box-shadow: -3px 0 0 var(--rust); }
+    .highlight-card h4 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .highlight-card p {
+      font-size: 0.92rem;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    /* ===== SKILLS ===== */
+    #skills { background: var(--ink); }
+    #skills .section-title { color: var(--white); }
+    .skills-intro {
+      font-size: 1rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(253,250,244,0.6);
+      max-width: 540px;
+      margin-bottom: 4rem;
+    }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5px;
+    }
+    .skill-block {
+      background: rgba(255,255,255,0.04);
+      padding: 2.5rem;
+      border: 1px solid rgba(200,168,75,0.1);
+      transition: background 0.3s, border-color 0.3s;
+      cursor: default;
+    }
+    .skill-block:hover {
+      background: rgba(200,168,75,0.08);
+      border-color: rgba(200,168,75,0.4);
+    }
+    .skill-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+    }
+    .skill-block h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.7rem;
+    }
+    .skill-block p {
+      font-size: 0.83rem;
+      font-weight: 300;
+      color: rgba(253,250,244,0.5);
+      line-height: 1.7;
+    }
+    .skill-bar-wrap { margin-top: 1.2rem; background: rgba(255,255,255,0.06); height: 3px; border-radius: 2px; }
+    .skill-bar { height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; transition: width 1.2s ease; width: 0; }
+
+    /* ===== SERVICES ===== */
+    #services { background: var(--paper); }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 3.5rem;
+    }
+    .service-card {
+      background: var(--white);
+      padding: 3rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .service-card:hover { transform: translateY(-6px); }
+    .service-card::before {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--rust));
+      transform: scaleX(0);
+      transition: transform 0.35s;
+      transform-origin: left;
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: rgba(200,168,75,0.15);
+      line-height: 1;
+      margin-bottom: 1.2rem;
+    }
+    .service-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+      color: var(--ink);
+    }
+    .service-card p {
+      font-size: 0.87rem;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* ===== TOOLS ===== */
+    #tools { background: var(--cream); }
+    .tools-flex {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      margin-top: 3rem;
+    }
+    .tool-pill {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.8rem 1.5rem;
+      background: var(--white);
+      border: 1px solid rgba(200,168,75,0.25);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+      transition: all 0.25s;
+    }
+    .tool-pill:hover {
+      background: var(--ink);
+      color: var(--gold);
+      border-color: var(--ink);
+    }
+    .tool-icon { font-size: 1.1rem; }
+
+    /* ===== PROCESS ===== */
+    #process { background: var(--white); }
+    .process-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+      margin-top: 4rem;
+      position: relative;
+    }
+    .process-steps::before {
+      content: '';
+      position: absolute;
+      top: 2rem; left: 12%; right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .process-step { text-align: center; }
+    .step-circle {
+      width: 4rem; height: 4rem;
+      background: var(--ink);
+      color: var(--gold);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      border: 2px solid var(--gold);
+    }
+    .process-step h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .process-step p {
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ===== TESTIMONIALS ===== */
+    #testimonials { background: var(--ink); }
+    #testimonials .section-title { color: var(--white); }
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 3.5rem;
+    }
+    .testimonial-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(200,168,75,0.1);
+      padding: 3rem;
+    }
+    .testimonial-stars { color: var(--gold); font-size: 1rem; margin-bottom: 1.5rem; letter-spacing: 0.2em; }
+    .testimonial-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-style: italic;
+      font-weight: 400;
+      color: rgba(253,250,244,0.85);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+    .testimonial-author {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .testimonial-role {
+      font-size: 0.75rem;
+      color: rgba(253,250,244,0.4);
+      margin-top: 0.25rem;
+    }
+
+    /* ===== CONTACT ===== */
+    #contact {
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6rem;
+      align-items: start;
+    }
+    .contact-info h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      margin-bottom: 1.5rem;
+    }
+    .contact-info p {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+    }
+    .contact-details { display: flex; flex-direction: column; gap: 1.2rem; }
+    .contact-item {
+      display: flex; align-items: center; gap: 1rem;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .contact-item-icon {
+      width: 3rem; height: 3rem;
+      background: var(--ink);
+      color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .contact-form { display: flex; flex-direction: column; gap: 1.2rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 0.9rem 1.2rem;
+      background: var(--white);
+      border: 1px solid rgba(0,0,0,0.1);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.25s;
+      resize: none;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus { border-color: var(--gold); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: var(--ink);
+      padding: 3rem 5vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(200,168,75,0.15);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+    .footer-copy {
+      font-size: 0.78rem;
+      color: rgba(253,250,244,0.4);
+    }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a {
+      font-size: 0.78rem;
+      color: rgba(253,250,244,0.5);
+      text-decoration: none;
+      transition: color 0.25s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s, transform 0.7s;
+    }
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      #about, #contact { grid-template-columns: 1fr; gap: 3rem; }
+      .services-grid { grid-template-columns: 1fr; }
+      .process-steps { grid-template-columns: 1fr 1fr; }
+      .process-steps::before { display: none; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      nav { padding: 1.2rem 5vw; }
+      .nav-links { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Emmanuel John</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#process">Process</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Email Management Specialist · Remote</div>
+      <h1 class="hero-name">Emmanuel<br/>John</h1>
+      <p class="hero-title">Inbox Clarity, Professionally Delivered</p>
+      <p class="hero-tagline">
+        I bring structure, speed, and strategic communication to high-volume inboxes — so busy professionals can focus on what matters most.
+      </p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn-primary">Hire Me</a>
+        <a href="#services" class="btn-secondary">View Services</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-stat-grid">
+        <div class="hero-stat">
+          <div class="hero-stat-num">100<span>%</span></div>
+          <div class="hero-stat-label">Remote Ready</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">AI<span>+</span></div>
+          <div class="hero-stat-label">Tool Proficiency</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">24<span>h</span></div>
+          <div class="hero-stat-label">Avg. Response Time</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">∞</div>
+          <div class="hero-stat-label">Attention to Detail</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-text reveal">
+      <div class="section-label">About Me</div>
+      <h2 class="section-title">Turning inbox chaos into organized efficiency</h2>
+      <p>
+        I'm <strong>Emmanuel John</strong>, a dedicated Email Management Specialist based in Nigeria and available for remote work worldwide. My passion lies in bringing order, clarity, and professionalism to communication workflows that have become overwhelming.
+      </p>
+      <p>
+        Whether you're a solo entrepreneur drowning in messages or a business struggling with response times, I deliver <strong>structured, confidential, and results-driven inbox management</strong> tailored to your unique workflow and communication style.
+      </p>
+      <p>
+        I combine traditional organizational expertise with modern AI productivity tools to ensure nothing falls through the cracks — while your business voice and reputation remain impeccable in every single message.
+      </p>
+    </div>
+    <div class="about-highlights reveal">
+      <div class="section-label" style="opacity:0; pointer-events:none;">—</div>
+      <h3 class="section-title" style="font-size:1.5rem; margin-bottom:2rem;">What sets me apart</h3>
+      <div class="highlight-card">
+        <h4>Confidentiality First</h4>
+        <p>Your business communications are treated with the highest level of discretion and professional integrity.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>AI-Powered Efficiency</h4>
+        <p>I leverage ChatGPT and other AI tools to draft, refine, and optimize correspondence at speed — without losing the human touch.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>CRM-Ready Workflow</h4>
+        <p>HubSpot Service Hub certified — I understand ticketing systems and CRM communication pipelines for seamless integration.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>Zero-Slip Follow-Ups</h4>
+        <p>I build tracking systems that ensure every time-sensitive email gets the attention it needs, exactly when it needs it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills">
+    <div class="section-label">Expertise</div>
+    <h2 class="section-title" style="color:var(--white);">Core Skills & Proficiency</h2>
+    <p class="skills-intro">A comprehensive skill set developed through hands-on freelance experience with professionals and growing businesses.</p>
+    <div class="skills-grid">
+      <div class="skill-block reveal">
+        <div class="skill-icon">📬</div>
+        <h3>High-Volume Inbox Management</h3>
+        <p>Efficiently manage hundreds of daily emails using advanced filtering, labeling, and archiving techniques.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="95"></div></div>
+      </div>
+      <div class="skill-block reveal">
+        <div class="skill-icon">✍️</div>
+        <h3>Professional Email Drafting</h3>
+        <p>Crafting clear, concise, and on-brand communications that represent your business voice perfectly.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="92"></div></div>
+      </div>
+      <div class="skill-block reveal">
+        <div class="skill-icon">🔖</div>
+        <h3>Categorization & Prioritization</h3>
+        <p>Building smart workflow systems that ensure the most urgent and important messages are always seen first.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="93"></div></div>
+      </div>
+      <div class="skill-block reveal">
+        <div class="skill-icon">🤖</div>
+        <h3>AI-Assisted Workflows</h3>
+        <p>Integrating ChatGPT and AI productivity tools to automate routine communication tasks and boost throughput.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="88"></div></div>
+      </div>
+      <div class="skill-block reveal">
+        <div class="skill-icon">👥</div>
+        <h3>Client Communication Management</h3>
+        <p>Managing and maintaining professional client relationships through consistent, responsive correspondence.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="90"></div></div>
+      </div>
+      <div class="skill-block reveal">
+        <div class="skill-icon">🔒</div>
+        <h3>Confidential Info Handling</h3>
+        <p>Applying professional-grade discretion to sensitive business communications and private correspondence.</p>
+        <div class="skill-bar-wrap"><div class="skill-bar" data-width="97"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="section-label">What I Offer</div>
+    <h2 class="section-title">Services Built for<br/>Busy Professionals</h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01</div>
+        <h3>Inbox Organization & Setup</h3>
+        <p>Complete overhaul of your email system — folders, filters, labels, priority rules — creating a structure that works for your specific needs and work style.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">02</div>
+        <h3>Daily Email Management</h3>
+        <p>Ongoing handling of your inbox on a daily basis. I read, sort, respond to routine inquiries, flag urgent items, and ensure your communication never stagnates.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">03</div>
+        <h3>Professional Email Drafting</h3>
+        <p>Writing polished, professional emails and responses on your behalf — from client follow-ups to partnership outreach — always in your authentic voice.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">04</div>
+        <h3>Follow-Up Tracking System</h3>
+        <p>Creation and management of a dedicated follow-up tracking system to ensure no lead, client, or time-sensitive message is ever lost or forgotten.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">05</div>
+        <h3>CRM Email Integration</h3>
+        <p>Connecting your email workflow with HubSpot or similar CRM platforms for seamless ticket management, contact tracking, and pipeline visibility.</p>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">06</div>
+        <h3>Newsletter & Campaign Support</h3>
+        <p>Assistance with planning, drafting, and scheduling email campaigns and newsletters that engage your audience and align with your brand messaging.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section id="tools">
+    <div class="section-label">Tech Stack</div>
+    <h2 class="section-title">Tools & Platforms<br/>I Work With</h2>
+    <div class="tools-flex">
+      <div class="tool-pill"><span class="tool-icon">📧</span> Gmail & Google Workspace</div>
+      <div class="tool-pill"><span class="tool-icon">📮</span> Microsoft Outlook</div>
+      <div class="tool-pill"><span class="tool-icon">🎯</span> HubSpot Service Hub</div>
+      <div class="tool-pill"><span class="tool-icon">🤖</span> ChatGPT & AI Tools</div>
+      <div class="tool-pill"><span class="tool-icon">📅</span> Google Calendar</div>
+      <div class="tool-pill"><span class="tool-icon">📄</span> Microsoft Word & Excel</div>
+      <div class="tool-pill"><span class="tool-icon">📁</span> Google Drive</div>
+      <div class="tool-pill"><span class="tool-icon">🔔</span> Slack (Collaboration)</div>
+      <div class="tool-pill"><span class="tool-icon">📌</span> Trello / Notion</div>
+      <div class="tool-pill"><span class="tool-icon">🔗</span> Zoom / Google Meet</div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-title">My Working Process</h2>
+    <div class="process-steps">
+      <div class="process-step reveal">
+        <div class="step-circle">1</div>
+        <h4>Discovery Call</h4>
+        <p>We discuss your inbox pain points, communication goals, tone, and workflow preferences in a focused consultation.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-circle">2</div>
+        <h4>System Setup</h4>
+        <p>I build a custom email management structure tailored precisely to your business — filters, labels, and tracking frameworks.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-circle">3</div>
+        <h4>Active Management</h4>
+        <p>Daily management kicks in — sorting, responding, drafting, flagging, and following up with total professional precision.</p>
+      </div>
+      <div class="process-step reveal">
+        <div class="step-circle">4</div>
+        <h4>Review & Optimize</h4>
+        <p>Regular check-ins to refine the system, adjust to changing needs, and continuously improve communication outcomes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials">
+    <div class="section-label">Social Proof</div>
+    <h2 class="section-title">What Clients Say</h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"Emmanuel completely transformed how we handle client communications. Our response time dropped from 3 days to under 4 hours, and nothing slips through the cracks anymore."</p>
+        <div class="testimonial-author">Sarah M.</div>
+        <div class="testimonial-role">Founder, E-commerce Brand · UK</div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"I was drowning in 500+ unread emails. Within a week of working with Emmanuel, my inbox was organized, my stress was gone, and my clients noticed the improvement."</p>
+        <div class="testimonial-author">James O.</div>
+        <div class="testimonial-role">Consultant · Canada</div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"The level of professionalism and discretion Emmanuel brings is rare. He handles sensitive client emails with remarkable care, always perfectly representing our brand voice."</p>
+        <div class="testimonial-author">Amaka N.</div>
+        <div class="testimonial-role">CEO, Law Practice · Nigeria</div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-quote">"Working with Emmanuel has been seamless. His AI-assisted workflows are genius — fast, accurate, and indistinguishable from communications written by a senior team member."</p>
+        <div class="testimonial-author">David R.</div>
+        <div class="testimonial-role">Marketing Director · USA</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="contact-info reveal">
+      <div class="section-label">Get In Touch</div>
+      <h2 class="contact-info" style="font-family:'Playfair Display',serif; font-size:clamp(2rem,4vw,3rem); font-weight:900; line-height:1.15; margin-bottom:1.5rem;">Let's bring order to your inbox</h2>
+      <p>Ready to reclaim your time and communicate with confidence? Send me a message and let's discuss how I can support your business communications.</p>
+      <div class="contact-details">
+        <div class="contact-item">
+          <div class="contact-item-icon">✉️</div>
+          <span>itsemmanuelj122@gmail.com</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">📱</div>
+          <span>+234 707 360 7977</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">🌍</div>
+          <span>Nigeria · Available Worldwide (Remote)</span>
+        </div>
+        <div class="contact-item">
+          <div class="contact-item-icon">⏰</div>
+          <span>Available Mon–Sat · Flexible Time Zones</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Name</label>
+            <input type="text" placeholder="John Smith" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="john@company.com" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Service Needed</label>
+          <select>
+            <option>Daily Inbox Management</option>
+            <option>Inbox Organization & Setup</option>
+            <option>Professional Email Drafting</option>
+            <option>Follow-Up Tracking System</option>
+            <option>CRM Email Integration</option>
+            <option>Newsletter & Campaign Support</option>
+            <option>Full Package / Multiple Services</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message</label>
+          <textarea rows="5" placeholder="Tell me about your inbox challenges and what you're looking to achieve..."></textarea>
+        </div>
+        <button class="btn-primary" style="cursor:pointer; font-family:'DM Sans',sans-serif;" onclick="alert('Thank you for your message! Emmanuel will respond within 24 hours.')">Send Message →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Emmanuel John</div>
+    <div class="footer-copy">© 2025 Emmanuel John. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('in-view'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Skill bar animation
+    const skillBars = document.querySelectorAll('.skill-bar');
+    const barObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bar = entry.target;
+          bar.style.width = bar.dataset.width + '%';
+          barObserver.unobserve(bar);
+        }
+      });
+    }, { threshold: 0.5 });
+    skillBars.forEach(b => barObserver.observe(b));
+  </script>
+</body>
+</html>
